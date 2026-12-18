@@ -1,0 +1,44 @@
+{
+ "nonconvex_c": {
+  "grid_size": 2.641,
+  "val_ARI": 1.0,
+  "val_k": 2,
+  "n_tied": 539,
+  "n_grid": 4501
+ },
+ "nonconvex_u": {
+  "grid_size": 2.444,
+  "val_ARI": 0.9515,
+  "val_k": 3,
+  "n_tied": 6,
+  "n_grid": 4501
+ },
+ "gap_4": {
+  "grid_size": 2.683,
+  "val_ARI": 1.0,
+  "val_k": 2,
+  "n_tied": 2280,
+  "n_grid": 4501
+ },
+ "gap_2": {
+  "grid_size": 2.041,
+  "val_ARI": 1.0,
+  "val_k": 2,
+  "n_tied": 938,
+  "n_grid": 4501
+ },
+ "density_3": {
+  "grid_size": 3.601,
+  "val_ARI": 1.0,
+  "val_k": 2,
+  "n_tied": 2800,
+  "n_grid": 4501
+ },
+ "density_8": {
+  "grid_size": 3.759,
+  "val_ARI": 1.0,
+  "val_k": 2,
+  "n_tied": 2483,
+  "n_grid": 4501
+ }
+}

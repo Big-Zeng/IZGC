@@ -1,0 +1,21 @@
+{
+ "scene": "nonconvex_c",
+ "method": "HDBSCAN",
+ "params": {
+  "min_cluster_size": 54,
+  "min_samples": 1
+ },
+ "val_ARI": 1.0,
+ "val_k": 2,
+ "n_grid": 500,
+ "n_done": 500,
+ "timed_out": false,
+ "n_tied": 95,
+ "val_BF": 0.8761,
+ "alpha": null,
+ "bf_mode": "full",
+ "n_bf": 95,
+ "seconds": 23.5,
+ "stage1_seconds": 9.3,
+ "stage2_seconds": 14.2
+}

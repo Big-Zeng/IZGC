@@ -1,0 +1,66 @@
+{
+ "reservoir|OD-DBSCAN": {
+  "params": {
+   "eps": 6.0,
+   "min_samples": 2
+  },
+  "val_ARI": 1.0
+ },
+ "bay|OD-DBSCAN": {
+  "params": {
+   "eps": 6.0,
+   "min_samples": 2
+  },
+  "val_ARI": 1.0
+ },
+ "bay|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.7,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": null
+ },
+ "junction|OD-DBSCAN": {
+  "params": {
+   "eps": 5.0,
+   "min_samples": 2
+  },
+  "val_ARI": 0.9943485507634898
+ },
+ "junction|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.7,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": null
+ },
+ "reservoir|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.7,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": null
+ },
+ "delta|OD-DBSCAN": {
+  "params": {
+   "eps": 10.0,
+   "min_samples": 2
+  },
+  "val_ARI": 0.9989999791388519
+ },
+ "delta|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.7,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": null
+ }
+}

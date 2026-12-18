@@ -50,7 +50,16 @@ from algorithm_comparison.alg_kmeans import run_kmeans  # noqa: E402
 
 IZGC_VARIANTS = ("IZGC-Full", "IZGC-NoZP")
 POINT_METHODS = ("K-means++", "GMM", "DBSCAN", "CLIQUE", "BANG", "DPC-FWSN")
-METHODS = IZGC_VARIANTS + POINT_METHODS
+# E4: strong baselines added to the main comparisons only.  HDBSCAN covers the
+# heterogeneous-density / arbitrary-shape case that DBSCAN's single eps cannot;
+# OD-DBSCAN is the reproducible barrier-aware baseline of the constraint
+# experiment.  They are kept out of METHODS so that the published runs stay
+# reproducible from the original list.
+STRONG_METHODS = ("HDBSCAN",)
+METHODS = IZGC_VARIANTS + POINT_METHODS + STRONG_METHODS
+# mechanism ablation (Section 4.3.4): the two extra variants isolate which
+# stage of IZGC carries the performance, holding the grid step fixed.
+MECH_METHODS = ("IZGC-Full", "IZGC-Uniform", "Occ-CC", "IZGC-NoZP")
 # methods that need a persistent MATLAB engine; they must run in one process,
 # never inside a worker pool (each worker would boot its own MATLAB)
 MATLAB_METHODS = ("DPC-FWSN",)
@@ -78,6 +87,9 @@ RANGES = {
     # DPC-FWSN: k = number of neighbours (run_all.py uses 1..50 step 1); k = 1
     # leaves tempk1 empty inside the MATLAB wrapper, so the sweep starts at 2.
     "DPC-FWSN": dict(k=(2, 50, 1)),
+    # HDBSCAN (E4): the two parameters that matter on a 0-100 frame.  The
+    # search step is 2 so that the grid stays comparable in size to the others.
+    "HDBSCAN": dict(min_cluster_size=(2, 100, 2), min_samples=(1, 19, 2)),
 }
 GMM_COV = ("full", "tied", "diag", "spherical")
 
@@ -94,6 +106,12 @@ def param_grid(name):
     if name.startswith("IZGC"):
         g0, g1, gs = IZGC_GRID
         return [dict(grid_size=round(g, 3), R=IZGC_R, min_size=IZGC_THETA, buffer=0)
+                for g in _seq(g0, g1, gs)]
+    if name == "Occ-CC":
+        # the occupancy grid has one parameter only: the cell size, i.e. the
+        # same Delta_g range the contour method is tuned over
+        g0, g1, gs = IZGC_GRID
+        return [dict(grid_size=round(g, 3), min_size=IZGC_THETA)
                 for g in _seq(g0, g1, gs)]
     if name == "K-means++":
         return [dict()]                     # k is fixed to the true count
@@ -115,6 +133,11 @@ def param_grid(name):
                 for l in _seq(*r["levels"]) for t in _seq(*r["density_threshold"])]
     if name == "DPC-FWSN":
         return [dict(k=int(v)) for v in _seq(*RANGES["DPC-FWSN"]["k"])]
+    if name == "HDBSCAN":
+        r = RANGES["HDBSCAN"]
+        return [dict(min_cluster_size=int(c), min_samples=int(m))
+                for c in _seq(*r["min_cluster_size"])
+                for m in _seq(*r["min_samples"])]
     raise ValueError(name)
 
 
@@ -215,7 +238,8 @@ def _quiet_and_no_plot():
         CC.plt.show = orig_show
 
 
-def run_izgc(X, k, params, manual_points=None, auto_zp=True, seed=0, polygonise=True):
+def run_izgc(X, k, params, manual_points=None, auto_zp=True, seed=0, polygonise=True,
+             uniform_density=False):
     from scipy.spatial import cKDTree
 
     grid_size = float(params["grid_size"])
@@ -224,7 +248,14 @@ def run_izgc(X, k, params, manual_points=None, auto_zp=True, seed=0, polygonise=
     buffer_distance = int(params.get("buffer", 0))
 
     tree = cKDTree(X)
-    density = np.array([len(tree.query_ball_point(p, radius)) for p in X], float)
+    if uniform_density:
+        # ablation E1: the kernel-density term is switched off.  Every
+        # observation carries the same unit weight, so the interpolated field
+        # encodes only the occupancy pattern of the points and the zero-valued
+        # background; nothing about local density survives.
+        density = np.ones(len(X), float)
+    else:
+        density = np.array([len(tree.query_ball_point(p, radius)) for p in X], float)
     combined = [(*X[i], density[i], i) for i in range(len(X))]
 
     cls_fn = _FastIZGC if auto_zp else _NoAutoZP
@@ -313,6 +344,70 @@ def run_dpc_fwsn(X, n_clusters, k_neighbors):
     return np.asarray(lab, float).ravel().astype(int)
 
 
+# --------------------------------------------------------------------------- #
+# Occupancy grid + connected components (ablation E2)
+# --------------------------------------------------------------------------- #
+def run_occ_cc(X, k, params, alpha=0.1, polygonise=True):
+    """Occupy-then-label: grid cells, connected components, no field.
+
+    Ablation of the *continuous-field* stage.  The points are binned into a
+    regular grid of side `grid_size`; every cell that receives at least one
+    point becomes an occupied node; the 8-connected components of the occupied
+    nodes are the clusters.  Nothing is interpolated, no level set is traced
+    and no contour hierarchy is resolved, so the output answers the question
+    "what does the occupancy relation alone give?".
+
+    The only parameter is the cell size, which is the same Delta_g the contour
+    method is tuned over, so the two are compared at identical resolution.
+    Components with fewer than `min_size` points are returned as noise (-1),
+    matching the small-cluster rule of IZGC.
+    """
+    from scipy import ndimage
+
+    g = float(params["grid_size"])
+    min_size = int(params.get("min_size", 5))
+    X = np.asarray(X, float)
+    lo = X.min(axis=0)
+    ij = np.floor((X - lo) / g).astype(int)
+    shape = tuple(int(v) + 1 for v in ij.max(axis=0))
+    occ = np.zeros(shape, dtype=bool)
+    occ[ij[:, 0], ij[:, 1]] = True
+
+    comp, n_comp = ndimage.label(occ, structure=np.ones((3, 3), dtype=int))
+    cell_lab = comp[ij[:, 0], ij[:, 1]]
+
+    labels = np.full(len(X), -1, dtype=int)
+    next_id = 0
+    for c in range(1, n_comp + 1):
+        mask = cell_lab == c
+        if int(mask.sum()) >= min_size:
+            labels[mask] = next_id
+            next_id += 1
+
+    polys = _polygonise(X, labels, alpha) if polygonise else []
+    return labels, polys
+
+
+def run_hdbscan(X, params, seed=0):
+    """HDBSCAN (E4): the strong density baseline.
+
+    `min_cluster_size` / `min_samples` are the only tuned parameters; the
+    default `cluster_selection_epsilon = 0` is kept so that the method is the
+    textbook one and not a second, privately tuned variant.  Low-density points
+    come back as noise (-1), exactly as in its published form.
+    """
+    from sklearn.cluster import HDBSCAN
+
+    X = np.asarray(X, float)
+    n = len(X)
+    mcs = int(min(max(2, params.get("min_cluster_size", 5)), n))
+    ms = int(min(max(1, params.get("min_samples", 1)), n))
+    lab = HDBSCAN(min_cluster_size=mcs, min_samples=ms,
+                  cluster_selection_epsilon=0.0,
+                  allow_single_cluster=False).fit_predict(X)
+    return np.asarray(lab, int)
+
+
 def run_point_method(name, X, k, params, alpha=0.1, seed=0, polygonise=True):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -331,6 +426,8 @@ def run_point_method(name, X, k, params, alpha=0.1, seed=0, polygonise=True):
         elif name == "BANG":
             labels = run_bang(X, levels=int(params["levels"]),
                               density_threshold=float(params["thr"]))
+        elif name == "HDBSCAN":
+            labels = run_hdbscan(X, params, seed=seed)
         elif name == "DPC-FWSN":
             labels = run_dpc_fwsn(X, n_clusters=k, k_neighbors=int(params["k"]))
         else:
@@ -341,13 +438,17 @@ def run_point_method(name, X, k, params, alpha=0.1, seed=0, polygonise=True):
 
 def run(name, X, k, params, scene=None, seed=0, polygonise=True):
     """Dispatch. Returns (labels, polygons)."""
+    if name == "Occ-CC":
+        return run_occ_cc(X, k, params, alpha=params.get("alpha", 0.1),
+                          polygonise=polygonise)
     if name.startswith("IZGC"):
         manual = None
-        if name == "IZGC-Full" and scene is not None:
+        if name in ("IZGC-Full", "IZGC-Uniform") and scene is not None:
             from scene_gen import barrier_zero_points
             manual = barrier_zero_points(scene)
         return run_izgc(X, k, params, manual_points=manual,
                         auto_zp=(name != "IZGC-NoZP"), seed=seed,
-                        polygonise=polygonise)
+                        polygonise=polygonise,
+                        uniform_density=(name == "IZGC-Uniform"))
     return run_point_method(name, X, k, params, alpha=params.get("alpha", 0.1),
                             seed=seed, polygonise=polygonise)

@@ -128,7 +128,10 @@ def alpha_shape(points: np.ndarray, alpha: float, min_frac: float = 0.05):
     points = np.asarray(points, float)
     if len(points) < 4:
         return Polygon(points).buffer(0) if len(points) >= 3 else Polygon()
-    tri = Delaunay(points)
+    try:
+        tri = Delaunay(points)
+    except Exception:                     # noqa: BLE001  (duplicate points)
+        return Polygon(points).convex_hull
     keep = []
     for simplex in tri.simplices:
         p = points[simplex]

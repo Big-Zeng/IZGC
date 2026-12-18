@@ -52,6 +52,7 @@ outlines.
    | DBSCAN | eps 1:1:50, min_samples 2:1:50 |
    | CLIQUE | intervals 4:1:100, density threshold 1:1:50 |
    | BANG | levels 4:1:50, density threshold 0.01:0.05:1 |
+   | HDBSCAN | min_cluster_size 2:2:100, min_samples 1:2:19 (epsilon = 0) |
 
 2. **One representation for all methods.**  IZGC contributes its own accepted
    contours; point-label methods are polygonised with the same alpha shape,
@@ -98,6 +99,7 @@ scene_gen.py           six scenes, analytic polygons, manifest
 regions.py             grid, rasterisation, alpha shapes, Hungarian matching
 metrics.py             Boundary F1, HD95, IoU (penalised and matched)
 adapters.py            uniform method interface, ablation subclass, paper grids
+obstacle_dbscan.py     OD-DBSCAN: raster geodesic distance + DBSCAN (E4)
 run_boundary.py        parameter search -> frozen parameters -> test seeds
 summarise_boundary.py  tables, Friedman, paired Wilcoxon (Holm)
 plot_boundary.py       qualitative figure
@@ -127,3 +129,29 @@ manuscript uses for every baseline, so the paper's parameter ranges apply
 without rescaling.  `uniform_scale` implements the single-factor rescaling
 `s = 100 / max(range_x, range_y)` for external data, which preserves distances
 and aspect ratio.
+   | Barrier scenes (v8) | `barrier_scenes8.py`: roads/river/lake/passage as compound shapes, v5 sampling |
+   | Barrier grid search (v8) | `_sweep_v8.py` (Delta_g x min_size), `_tune_od_v8.py` (eps x min_samples) |
+   | Barrier runner (v8) | `_main_v8.py`: contour / alpha / OD / blind on 20 seeds |
+   | Kernel-radius probe (v8) | `_probe_v8_R.py`: R 12-30, F1 bit-identical, the standoff is not a bandwidth artefact |
+   | Zero-band offset probe (v8) | `_probe_zero_offset8.py`: sweep the band along the shoreline normal, `_fig_v8_zero_offset.py` draws it |
+   | Step x offset plane (v8) | `_scan_dg_delta8.py`: Delta_g 1.55-2.10 x offset -1.0..+0.25, `_fig_v8_dg_delta.py` draws it |
+   | Step sweep 1-5 (v9) | `_sweep_v9.py`: Delta_g 1.0-5.0 on four scenes, both representations |
+   | Baseline tuning (v9) | `_tune_base9.py`: five baselines, F1 subject to ARI >= 0.95 |
+   | Geodesic families (v9) | `baselines_geodesic.py`: OPTICS, average-link, spectral on the OD metric |
+   | Uniform-step rerun (v9) | `_main_v9_uniform.py`: both IZGC rows at Delta_g 1.80, so only the boundary rule differs |
+   | Lattice-spacing probe (v9) | `_probe_db_v9.py`: Delta_b 0.03-1.40 on the compound scenes |
+   | Barrier runner (v9) | `_main_v9.py`: seven configurations on 20 seeds |
+   | Summaries (v9) | `_sum_v9.py`, `_fig_v9_dg.py`, `_fig_v9_metrics.py` |
+   | Barrier figures (v8) | `_fig_v8_scenes.py`, `_fig_v8_metrics.py`, `_diag_v8.py` |
+   | Barrier scenes (v5) | `barrier_scenes5.py`: v4 cases, density-normalised, fixed zero spacing |
+   | Barrier runner (v5) | `barrier_experiment_v5.py`: Delta_g sweep 1.0-4.0 step 0.001 |
+   | Barrier figures (v5) | `_fig_scenes5.py`, `_fig_sweep5.py`, `_fig_zeros_contour5.py`: scenes, sweep, zeros and induced boundary |
+   | Alpha ablation | `_alpha_izgc5.py`, `_alpha_od5.py`: both methods with the same `_polygonise` boundary, 1/alpha 4-40 |
+   | Alpha sweep of Delta_g | `_scan_dg_alpha_fixed.py`: Delta_g 1-4 with alpha frozen at 0.05, scene cached per seed, paired test against OD |
+   | Alpha sweep summary | `_summarise_dgafix.py` merges the coarse and fine passes; `_fig_sweep_alpha.py` draws the response curves |
+   | Barrier scenes (v4) | `barrier_scenes4.py`: roads/river/lake/bridge, zeros along the obstacle |
+   | Barrier runner (v4) | `barrier_experiment_v4.py`: 1.2-2.6 sweep, BF objective on the passage |
+   | Barrier scenes (v3) | `barrier_scenes3.py`: reservoir/lagoon/offset/jog, 24x12 bays (superseded) |
+   | Barrier runner (v3) | `barrier_experiment_v3.py`: IZGC+barrier vs OD-DBSCAN only |
+   | Barrier scenes (v2) | `barrier_scenes2.py`: dendritic/bay/junction/delta (superseded) |
+   | Barrier runner (v2) | `barrier_experiment_v2.py`: same runner on the v2 set (superseded) |

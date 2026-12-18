@@ -1,0 +1,178 @@
+{
+ "wall|IZGC+barrier": {
+  "params": {
+   "grid_size": 2.3,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": 0.9506024677374156
+ },
+ "wall|Occ-CC": {
+  "params": {
+   "grid_size": 1.2,
+   "min_size": 5
+  },
+  "val_ARI": 0.08117913734701543
+ },
+ "wall|DBSCAN": {
+  "params": {
+   "eps": 3.0,
+   "min_samples": 10
+  },
+  "val_ARI": 0.20645917650010182
+ },
+ "wall|GMM": {
+  "params": {
+   "covariance_type": "tied",
+   "n_init": 1
+  },
+  "val_ARI": 0.0014448202055485867
+ },
+ "river|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.7,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": 0.919150962053114
+ },
+ "river|Occ-CC": {
+  "params": {
+   "grid_size": 1.2,
+   "min_size": 5
+  },
+  "val_ARI": 0.121033981737193
+ },
+ "river|DBSCAN": {
+  "params": {
+   "eps": 3.0,
+   "min_samples": 10
+  },
+  "val_ARI": 0.14228925343847013
+ },
+ "river|GMM": {
+  "params": {
+   "covariance_type": "tied",
+   "n_init": 11
+  },
+  "val_ARI": 0.23142763783111162
+ },
+ "canal|IZGC+barrier": {
+  "params": {
+   "grid_size": 1.4,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": 0.964720379691391
+ },
+ "canal|Occ-CC": {
+  "params": {
+   "grid_size": 1.4,
+   "min_size": 5
+  },
+  "val_ARI": 0.5248797703111575
+ },
+ "canal|DBSCAN": {
+  "params": {
+   "eps": 5.0,
+   "min_samples": 30
+  },
+  "val_ARI": 0.550034413057824
+ },
+ "canal|GMM": {
+  "params": {
+   "covariance_type": "diag",
+   "n_init": 6
+  },
+  "val_ARI": 0.28693010171913713
+ },
+ "gate|IZGC+barrier": {
+  "params": {
+   "grid_size": 0.9,
+   "R": 30.0,
+   "min_size": 5,
+   "buffer": 0
+  },
+  "val_ARI": 0.2530298409806963
+ },
+ "gate|Occ-CC": {
+  "params": {
+   "grid_size": 1.2,
+   "min_size": 5
+  },
+  "val_ARI": 0.08117913734701543
+ },
+ "gate|DBSCAN": {
+  "params": {
+   "eps": 3.0,
+   "min_samples": 10
+  },
+  "val_ARI": 0.20645917650010182
+ },
+ "gate|GMM": {
+  "params": {
+   "covariance_type": "tied",
+   "n_init": 1
+  },
+  "val_ARI": 0.0014448202055485867
+ },
+ "wall|HDBSCAN": {
+  "params": {
+   "min_cluster_size": 52,
+   "min_samples": 1
+  },
+  "val_ARI": 0.11940574010302854
+ },
+ "wall|OD-DBSCAN": {
+  "params": {
+   "eps": 5.0,
+   "min_samples": 2
+  },
+  "val_ARI": 0.9384076889568812
+ },
+ "river|HDBSCAN": {
+  "params": {
+   "min_cluster_size": 48,
+   "min_samples": 5
+  },
+  "val_ARI": 0.21899890350530207
+ },
+ "river|OD-DBSCAN": {
+  "params": {
+   "eps": 5.0,
+   "min_samples": 8
+  },
+  "val_ARI": 0.9306114813170622
+ },
+ "canal|HDBSCAN": {
+  "params": {
+   "min_cluster_size": 82,
+   "min_samples": 1
+  },
+  "val_ARI": 0.7599758123081907
+ },
+ "canal|OD-DBSCAN": {
+  "params": {
+   "eps": 6.0,
+   "min_samples": 2
+  },
+  "val_ARI": 1.0
+ },
+ "gate|HDBSCAN": {
+  "params": {
+   "min_cluster_size": 52,
+   "min_samples": 1
+  },
+  "val_ARI": 0.11940574010302854
+ },
+ "gate|OD-DBSCAN": {
+  "params": {
+   "eps": 5.0,
+   "min_samples": 26
+  },
+  "val_ARI": 0.29605124006489686
+ }
+}

@@ -1,6 +1,6 @@
-# IZGC — Isoline Zero-point Grid Clustering
+# A Field-Reconstruction Approach to Spatial Clustering and Region Delineation Under Geographic Constraints
 
-Reference implementation of **IZGC**, the constraint-aware spatial clustering framework.
+Reference implementation of **Isoline Zero-point Grid Clustering (IZGC)**, the constraint-aware spatial clustering framework of this manuscript (under review at *GeoInformatica*).
 
 IZGC reconstructs a smooth density field from an unlabelled point set on a locally extended grid,
 inserts zero-valued points into empty grid cells so that low-density regions become explicit, extracts
@@ -44,6 +44,8 @@ consume are not part of this release.
 
 * Python 3.9 or newer (tested with CPython 3.11.0 on Windows 11 and Linux)
 * `numpy`, `pandas`, `scikit-learn`, `scipy`, `matplotlib`, `shapely`
+
+Isolines (Marching Squares) are extracted with `matplotlib.contour` over the linear interpolation field built by `scipy.interpolate.griddata`; polygon containment, the containment hierarchy and the optional boundary buffer use `shapely`. No separate contouring package (e.g. `scikit-image`) is required.
 
 Optional, only for specific baselines and analyses:
 
@@ -95,7 +97,7 @@ MPLBACKEND=Agg python compareTest2.py
 by hand. To switch a dataset, edit the two settings at the top of `compareTest2.py`:
 
 ```python
-DATASET = "data/flame.csv"     # any CSV with columns x, y, target
+DATASET = "data/flame.csv"     # any CSV with columns x, y, target; e.g. "data/jain.csv" or "data/spiral.csv"
 NORMALIZE_COORDS = True        # scale both axes to [0, 100]
 ```
 
@@ -177,6 +179,8 @@ scale θ — plus one assignment buffer used when attaching boundary points to d
 value for each dataset is recorded in the header of `street_test/dataset_metrics.py`. Setting
 `merge_small_clusters=False` labels the points of small clusters as noise (`-1`) instead of merging them.
 
+The noise switch called `is_noise_enabled` in the manuscript (Section 3.6 and Algorithm 2) is exposed in this reference implementation as the inverse flag `merge_small_clusters`: `is_noise_enabled=True` corresponds to `merge_small_clusters=False` (small clusters marked as noise, `-1`), whereas `is_noise_enabled=False` corresponds to `merge_small_clusters=True` (small clusters merged into the nearest large cluster). The stress-test and robustness scripts (`addedExperiment/run_izgc_stress_test.py`, `street_test/stress_test.py`) use the name `is_noise_enabled` directly and convert it to this flag.
+
 ```python
 import ContourBasedClusteringWithoutZ22 as izgc
 
@@ -251,6 +255,22 @@ Because no ground-truth partition exists for these areas, only internal indices 
 case study, and the visual assessment of the resulting zones is qualitative. Every other result in the
 paper — all benchmark comparisons, robustness studies, sensitivity analysis and the stress test — uses
 the synthetic datasets in `data/`, which are fully included here.
+
+---
+
+## Citation
+
+If you use this code or the benchmark data, please cite the manuscript:
+
+```bibtex
+@article{zeng2026izgc,
+  title   = {A Field-Reconstruction Approach to Spatial Clustering and Region Delineation Under Geographic Constraints},
+  author  = {Zeng, Xiangfei and Lin, Zhinan and Pan, Jeng-Shyang and Chu, Shu-Chuan},
+  journal = {GeoInformatica},
+  year    = {2026},
+  note    = {Under review}
+}
+```
 
 ---
 

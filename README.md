@@ -258,19 +258,6 @@ the synthetic datasets in `data/`, which are fully included here.
 
 ---
 
-## Citation
-
-If you use this code or the benchmark data, please cite the manuscript:
-
-```bibtex
-@article{zeng2026izgc,
-  title   = {A Field-Reconstruction Approach to Spatial Clustering and Region Delineation Under Geographic Constraints},
-  author  = {Zeng, Xiangfei and Lin, Zhinan and Pan, Jeng-Shyang and Chu, Shu-Chuan},
-  journal = {GeoInformatica},
-  year    = {2026},
-  note    = {Under review}
-}
-```
 
 ---
 
